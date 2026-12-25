@@ -1,0 +1,275 @@
+﻿<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Noble Bison Rate Sheet</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<style>
+:root{--bg:#fff;--ink:#111;--row:#efefef;--line:#999;--mauve:#a64d79;--mauve-ink:#f5c9a0;--plum:#4a1530;--plum-ink:#f3d7e4;--black:#000;--black-ink:#fff;--input:#fff}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 Arial,Helvetica,sans-serif;padding:16px}
+.wrap{max-width:1200px;margin:0 auto}
+.inputs{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:12px}
+.inputs label{display:flex;flex-direction:column;font-size:12px;color:#fff;background:var(--mauve);padding:6px 10px;border:2px solid #d22}
+.inputs label.dark{background:var(--plum);color:var(--plum-ink)}
+.inputs label.base{background:var(--black);color:var(--black-ink);border-color:#f2c200}
+.inputs input{margin-top:4px;width:110px;padding:4px;font:inherit;font-weight:bold;text-align:center;background:var(--input);color:var(--ink);border:1px solid var(--line)}
+.scroll{overflow-x:auto}
+table.rt{border-collapse:collapse;width:100%;text-align:center}
+.rt th,.rt td{border:1px solid var(--line);padding:6px 4px;font-size:13px}
+.rt th{background:var(--bg)}
+.rt th.black{background:var(--black);color:var(--black-ink)}
+.rt th.for{background:var(--mauve);color:var(--mauve-ink)}
+.rt tbody tr{background:var(--row)}
+.rt td.grand{font-weight:bold}
+.rt td input{width:55px;text-align:center;font:inherit;background:transparent;color:inherit;border:0;border-bottom:1px dashed var(--line)}
+.terms{margin-top:20px;padding:12px 16px;border:1px solid var(--line);max-width:420px;font-size:13px}
+.brand{display:flex;align-items:center;gap:10px;margin:0 0 10px;font-size:17px}
+.brand small{font-weight:normal;font-size:12px}
+
+/* ===== Proforma invoice ===== */
+.inv{margin-top:36px;border:2px solid #000;background:#fff;color:#000;font-size:13px}
+.inv input,.inv select{font:inherit;color:#000;background:transparent;border:0;border-bottom:1px dashed #999;padding:2px;box-sizing:border-box}
+.inv table{border-collapse:collapse;width:100%}
+.inv td,.inv th{border:1px solid #000;padding:4px 6px;text-align:center}
+.inv .head td{border:0;border-bottom:2px solid #000}
+.inv .co{font-weight:bold;text-align:center}
+.inv .co h2{margin:4px 0;font-size:20px;text-decoration:underline}
+.inv .logo img{height:70px;max-width:100%}
+.inv .orange{background:#f5b800;font-weight:bold}
+.inv .cyan{background:#2bb6c9;font-weight:bold}
+.inv .blue{background:#29a8e0;font-weight:bold}
+.inv .yellow{height:12px;background:#f5b800;border:1px solid #000}
+.inv .title{font-size:26px;font-weight:bold;text-align:center;text-decoration:underline;margin:8px 0 0}
+.inv .l{text-align:left}
+.inv .full{width:100%}
+.inv .lbl{font-weight:bold;width:110px;text-align:left}
+.inv td.r{text-align:right}
+.inv .tot td{font-weight:bold}
+.inv .cols{display:flex}
+.inv .cols>div{flex:1;padding:6px 8px;font-size:12px}
+.inv .cols>div+div{border-left:2px solid #000}
+.inv .banner{font-weight:bold;font-style:italic;text-align:center;background:#f5b800;border-top:2px solid #000;border-bottom:2px solid #000}
+.bar{display:flex;gap:8px;flex-wrap:wrap;margin:36px 0 8px;align-items:center}
+.bar h2{margin:0 12px 0 0}
+.btn{border:0;padding:8px 14px;cursor:pointer;font:inherit;background:#222;color:#fff}
+@media print{
+  body{padding:0}
+  .app,.bar{display:none!important}
+  .inv{margin:0}
+  .inv tr.empty{display:none}
+  .inv input,.inv select{border:0;appearance:none;-webkit-appearance:none}
+}
+.inv table.head{table-layout:fixed}
+.inv .head td.logo{background:#f5b800;padding:0}
+.inv .head td.logo img{display:block;width:100%;height:120px;object-fit:contain}
+.inv .co h2{font-size:24px}
+.inv .co div{font-size:17px}
+.inv .title{color:#e00000;font-size:40px;margin:16px 0}
+*{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+.inv .head td.logo{background:transparent!important;padding:0!important}
+.inv .head td.logo img{display:block;width:100%!important;max-width:none!important;height:140px!important;object-fit:fill!important}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+<div class="app">
+  <div class="inputs">
+    <label class="base">Basic rate<input id="basic" type="number" value="44000"></label>
+    <label>LC (loading)<input id="lc" type="number" value="160"></label>
+    <label>FOR<input id="for" type="number" value="1000"></label>
+    <label class="dark">CD %<input id="cd" type="number" step="0.01" value="1.5"></label>
+    <label>GST %<input id="gst" type="number" step="0.01" value="18"></label>
+  </div>
+  <div class="scroll">
+  <table class="rt">
+    <thead><tr>
+      <th>Sr No.</th><th>MM</th><th class="black">Basic rate</th><th>LC</th><th>SD</th><th>Basic rate</th>
+      <th>CD</th><th>CD amount</th><th>Total</th><th class="for">FOR</th><th>Total</th><th>GST</th><th>Grand Total</th>
+    </tr></thead>
+    <tbody id="rows"></tbody>
+  </table>
+  </div>
+  <div class="terms">
+    <h2 class="brand">
+      <img src="images/bison.png" alt="" height="48" onerror="this.style.display='none'">
+      <span>NOBLE BISON<br><small>FE 550D TMT Rebars</small></span>
+    </h2>
+    <label>Less amount <input id="less" type="number" value="0" style="width:80px"></label>
+    <textarea id="msg" rows="15" style="width:100%;margin:8px 0;font:13px Arial"></textarea>
+    <button onclick="navigator.clipboard.writeText(document.getElementById('msg').value)">Copy message</button>
+    <br>
+    <button style="margin-top:8px;background:#25d366;color:#fff;border:0;padding:8px 14px;cursor:pointer" onclick="window.open('https://wa.me/918530316208?text='+encodeURIComponent(document.getElementById('msg').value),'_blank')">Send on WhatsApp</button>
+  </div>
+</div>
+
+<div class="bar">
+  <h2>Proforma Invoice</h2>
+  <button class="btn" onclick="window.print()">Print / Save as PDF</button>
+  <span>Fill the name, address and quantity. Rates come from the table above.</span>
+</div>
+
+<div class="inv" id="invoice">
+  <table class="head"><tr>
+    <td class="logo" style="width:22%"><img src="images/bison.png" alt="" onerror="this.style.display='none'"></td>
+    <td class="co">
+      <h2>SMW ISPAT PRIVATE LIMITED</h2>
+      <div><u>C-2, MIDC, DEOLI GROWTH CENTRE, DEOLI</u></div>
+      <div><u>DIST-WARDHA-442101 (MAHARASHTRA)</u></div>
+    </td>
+    <td class="logo" style="width:22%;background:#f5b800"><img src="images/sangam.png" alt="" onerror="this.style.display='none'"></td>
+  </tr></table>
+
+  <div class="title">PROFORMA INVOICE</div>
+  <table>
+    <tr><td class="lbl">DATE:</td><td class="l"><input type="date" id="idate"></td></tr>
+    <tr><td class="lbl">To:</td><td class="l"><input id="cname" class="full" placeholder="Customer name"></td></tr>
+    <tr><td class="lbl" style="height:46px">Delivery Add.:</td><td class="l"><input id="cadd" class="full" placeholder="Delivery address"></td></tr>
+  </table>
+  <div style="padding:10px 8px"><b>Dear Sir/madam,<br>As per your requirement we are glad to quote our best possible rate of NOBLE BISON TMT (BRAND).</b></div>
+  <div class="yellow"></div>
+
+  <table>
+    <tr class="cyan"><td>KAM</td><td>CONTACT</td><td>PAYMENT TERM</td><td>LOCATION</td><td class="orange">GRADE</td></tr>
+    <tr><td><input id="kam" value="VISHAL CHAVAN" style="text-align:center;font-weight:bold"></td>
+        <td><input id="kcon" value="8530316208" style="text-align:center;font-weight:bold"></td>
+        <td><input id="pterm" value="ADVANCE" style="text-align:center;font-weight:bold"></td>
+        <td><input id="loc" style="text-align:center"></td>
+        <td><input id="grade" value="FE-550D" style="text-align:center;font-weight:bold"></td></tr>
+  </table>
+  <div class="yellow" style="background:#fff"></div>
+
+  <table>
+    <tr class="blue"><td style="width:20%">SIZE(MM)</td><td>BEFORE TAXES (per MT)</td><td>DIA QUANTITY (MT)</td><td class="orange">TOTAL</td></tr>
+    <tbody id="invrows"></tbody>
+    <tr class="tot"><td colspan="2">TOTAL</td><td id="tq">0</td><td id="ta">0.00</td></tr>
+  </table>
+
+  <table style="width:46%;margin-left:54%;margin-top:14px">
+    <tr><td class="l"><b id="gstlbl">GST @18%</b></td><td class="r" id="igst">0.00</td></tr>
+    <tr><td class="l"><b>Final Amount</b></td><td class="r" id="ifin">0.00</td></tr>
+    <tr><td class="l"><b>Final Amount (Round off)</b></td><td class="r"><b id="irnd">0</b></td></tr>
+  </table>
+  <div class="yellow" style="margin-top:14px"></div>
+
+  <table>
+    <tr><td class="l" style="width:50%;vertical-align:top;border-right:0" rowspan="6">
+      <b>Terms &amp; Condition</b><br>
+      1)Rates are valid till TODAY and subject to re-confirmation at the time of finalization.<br>
+      2)Test certificate of material will be provided along with vehicle<br>
+      3) LC &amp; BG charges extra</td>
+      <td class="l"><b id="cg">CGST 9%</b></td><td><b>INCLUSIVE</b></td></tr>
+    <tr><td class="l"><b id="sg">SGST 9%</b></td><td><b>INCLUSIVE</b></td></tr>
+    <tr><td class="l"><b>LOADING</b></td><td><b>INCLUSIVE</b></td></tr>
+    <tr><td class="l"><b>Transportation</b></td><td><select id="tr"><option>INCLUSIVE</option><option>EXCLUSIVE</option></select></td></tr>
+    <tr><td class="l"><b>UNLOADING</b></td><td><select id="un"><option>EXCLUSIVE</option><option>INCLUSIVE</option></select></td></tr>
+    <tr><td class="l"><b>TCS 0.1%</b></td><td><select id="tcs"><option>EXCLUSIVE</option><option>INCLUSIVE</option></select></td></tr>
+  </table>
+
+  <div class="banner">Delivery Add:-</div>
+  <div class="cols">
+    <div>
+      <b>1)A Weight Variation Upto 0.5 % Between Your Scale And Our Scale Allowed.<br>
+      2)Material Will Be Supplied As Per IS-1786.<br>
+      3) Pease Issue Your Purchase Order To :- SMW ISPAT PVT LTD.<br>
+      4)For Any Payment Delay, Interest Of 2% Per month will be Charged As Per Prodata Basis Along With Over Due Payment.<br>
+      5)VEHICLE WILL COME WITH DOCUMENTS:--ZEROX/ORIGINAL INVOICE COPY,MTC,TRANSPORT CHALAN, PLANT WEIGHMENT SLIP.<br>
+      6)CONSIDER OUR INVOICES WITH VEHICLE FOR ACCOUNTING &amp; PAYMENT PURPOSE.</b>
+    </div>
+    <div>
+      <div style="text-align:center"><b><u>VEHICLE PLACED BY PLANT</u></b></div>
+      1)FOR ANY MATERIAL SHORTAGE ON WEIGHMENT, THIRD PARTY WEIGHMENT IS COMPULSORY.<br>
+      2)PLEASE INTIMATE OUR SALES PERSON AT THE TIME OF VEHICLE UNLOADING FOR ANY TYPE OF SHORTAGE IN MATERIAL.<br>
+      3)MENTION CLEARLY ON ALL COPIES OF TRANSPORTERS CHALAN, DON'T RELEASE THE VEHICLE TILL THE PROBLEM RESOLVED.
+      <div style="text-align:center"><b><u>VEHICLE PLACED BY CUSTOMER</u></b></div>
+      1)TOTAL RESPONSIBILITY OF VEHICLE &amp; MATERIAL IS CUSTOMERS.<br>
+      2) NO SHORTAGE WILL BE ENTERTAIN BY SMW ISPAT PVT LTD.
+    </div>
+  </div>
+  <div class="banner" style="background:#fff;padding:8px">THANKS YOU FOR YOUR BUSINESS</div>
+</div>
+
+</div>
+<script>
+var data=[[6,8500],[8,6500],[10,5500],[12,5500],[16,5500],[20,5500],[25,5500],[32,6500]];
+var tb=document.getElementById('rows');
+var inv=document.getElementById('invrows');
+data.forEach(function(d,i){
+  var tr=document.createElement('tr');
+  tr.innerHTML='<td>'+(i+1)+'</td><td>'+d[0]+'</td><td class="c-basic"></td><td class="c-lc"></td>'+
+  '<td><input type="number" value="'+d[1]+'" class="sd"></td><td class="c-b2"></td><td class="c-cdp"></td>'+
+  '<td class="c-cd"></td><td class="c-t1"></td><td class="c-for"></td><td class="c-t2"></td><td class="c-gst"></td><td class="grand c-g"></td>';
+  tb.appendChild(tr);
+  var it=document.createElement('tr');
+  it.innerHTML='<td><b>'+d[0]+' MM</b></td>'+
+  '<td><input class="ir" type="number" step="0.01" style="width:110px;text-align:center"></td>'+
+  '<td><input class="iq" type="number" step="0.01" value="0" style="width:80px;text-align:center"></td>'+
+  '<td class="ia r">0.00</td>';
+  inv.appendChild(it);
+});
+function v(id){return parseFloat(document.getElementById(id).value)||0}
+function f(n){return n.toLocaleString('en-IN',{minimumFractionDigits:2,maximumFractionDigits:2})}
+function calc(){
+  var basic=v('basic'),lc=v('lc'),fr=v('for'),cd=v('cd')/100,gst=v('gst')/100;
+  [].forEach.call(tb.rows,function(tr,i){
+    var sd=parseFloat(tr.querySelector('.sd').value)||0;
+    var b2=basic+lc+sd, cda=b2*cd, t1=b2-cda, t2=t1+fr, g=t2*gst;
+    function s(c,x){tr.querySelector(c).textContent=x}
+    s('.c-basic',f(basic).replace('.00',''));s('.c-lc',lc);s('.c-b2',f(b2).replace('.00',''));
+    s('.c-cdp',(cd*100)+'%');s('.c-cd',f(cda));s('.c-t1',f(t1));s('.c-for',fr);
+    s('.c-t2',f(t2));s('.c-gst',f(g));s('.c-g',f(t2+g));tr.dataset.g=t2+g;
+    var ir=inv.rows[i].querySelector('.ir');
+    if(!ir.dataset.manual){ir.value=t2.toFixed(2)}
+  });
+  invCalc();
+}
+function invCalc(){
+  var tq=0,ta=0,gp=v('gst');
+  [].forEach.call(inv.rows,function(tr){
+    var q=parseFloat(tr.querySelector('.iq').value)||0;
+    var r=parseFloat(tr.querySelector('.ir').value)||0;
+    var a=q*r;
+    tr.querySelector('.ia').textContent=f(a);
+    tr.classList.toggle('empty',q<=0);
+    tq+=q;ta+=a;
+  });
+  var g=ta*gp/100,fin=ta+g;
+  document.getElementById('tq').textContent=tq;
+  document.getElementById('ta').textContent=f(ta);
+  document.getElementById('gstlbl').textContent='GST @'+gp+'%';
+  document.getElementById('igst').textContent=f(g);
+  document.getElementById('ifin').textContent=f(fin);
+  document.getElementById('irnd').textContent=Math.round(fin).toLocaleString('en-IN');
+  document.getElementById('cg').textContent='CGST '+(gp/2)+'%';
+  document.getElementById('sg').textContent='SGST '+(gp/2)+'%';
+}
+var groups=[['6MM',[6]],['8MM, 32MM',[8,32]],['10, 12, 16, 20, 25MM',[10,12,16,20,25]]];
+function buildMsg(){
+  var line='━━━━━━━━━━━━━━━━\n';
+  var less=v('less'),out='*NOBLE BISON - FE 550D TMT Rebars*\n'+line+'MM      Rate\n';
+  groups.forEach(function(g){
+    var tr=[].find.call(tb.rows,function(r){return g[1].indexOf(+r.cells[1].textContent)>-1});
+    out+=g[0]+'   '+((+tr.dataset.g)-less).toFixed(2)+'\n';
+  });
+  out+=line+'📜 *Terms & Conditions:*\n💵 *Payment:* Advance\n💳 *Insurance:* ₹11 (Inclusive)\n🚚 *Loading Charge:* ₹345/- (Inclusive)\n🚛 *Transport:* (Extra)\n🧾 *GST:* 18% (Inclusive)\n⚖️ *Weight Tolerance:* ±5 kg per MT\n'+line;
+  document.getElementById('msg').value=out;
+}
+document.addEventListener('input',function(e){
+  var t=e.target;
+  if(t.closest('#invoice')){
+    if(t.classList.contains('ir')){t.dataset.manual='1'}
+    invCalc();
+  }else if(t.id!=='msg'){calc();buildMsg();}
+});
+var d0=new Date();
+document.getElementById('idate').value=d0.getFullYear()+'-'+String(d0.getMonth()+1).padStart(2,'0')+'-'+String(d0.getDate()).padStart(2,'0');
+calc();buildMsg();
+
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+<script src="share.js"></script>
+</body>
+</html>
+
+
+
