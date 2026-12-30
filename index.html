@@ -227,5 +227,21 @@ function sendPDF(id){
   });
 });
 </script>
+  <script>
+(function(){
+  var d=document.createElement('div');
+  d.className='bar';
+  d.innerHTML='<input id="custno" type="tel" placeholder="Customer mobile number" style="font-size:18px;padding:10px;width:260px">'+
+    '<button class="btn" style="background:#128c7e;font-size:18px;padding:11px 20px">Open customer\'s chat</button>';
+  var tabs=document.querySelector('.tabs');
+  tabs.parentNode.insertBefore(d,tabs);
+  d.querySelector('button').onclick=function(){
+    var n=document.getElementById('custno').value.replace(/\D/g,'').replace(/^0/,'');
+    if(n.length===10)n='91'+n;
+    if(n.length!==12){alert('Enter a 10-digit mobile number');return}
+    window.open('https://wa.me/'+n,'_blank');
+  };
+})();
+</script>
 </body>
 </html>
